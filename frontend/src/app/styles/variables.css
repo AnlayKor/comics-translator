@@ -1,0 +1,50 @@
+:root {
+  --ct-bg: #0b0d10;
+  --ct-surface: #12151a;
+  --ct-surface-2: #191d24;
+  --ct-surface-3: #20252e;
+  --ct-border: #262b34;
+  --ct-text: #f3f5f7;
+  --ct-muted: #8a93a0;
+
+  --ct-orange: #ffa020;
+  --ct-pink: #ff2050;
+  --ct-green: #6eff20;
+  --ct-blue: #2fa5ff;
+
+  --ct-radius: 14px;
+  --ct-header-h: 68px;
+  --ct-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+  --ct-font: Inter, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue',
+    Arial, sans-serif;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --mantine-color-body: var(--ct-bg);
+  --mantine-color-text: var(--ct-text);
+  --mantine-color-dimmed: var(--ct-muted);
+}
+
+::selection {
+  background: var(--ct-orange);
+  color: #0b0d10;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ct-border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--ct-border);
+  border-radius: 99px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
