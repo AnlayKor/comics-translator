@@ -3,26 +3,26 @@ import { Badge, Text } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { ROUTES } from '@/shared/config';
 import type { Project } from '../model/types';
-import { PROJECT_STATUS_META } from '../model/types';
-import { countTranslatedChapters } from '../model/stats';
+import { PROJECT_STATUS_META, countTranslatedChapters } from '../model/types';
 
 interface ProjectCardProps {
   project: Project;
-  canDelete: boolean;
+  isEditor: boolean;
+  onDelete: () => void;
 }
 
-export function ProjectCard({ project, canDelete }: ProjectCardProps) {
+export function ProjectCard({ project, isEditor, onDelete }: ProjectCardProps) {
   const status = PROJECT_STATUS_META[project.status];
   const translated = countTranslatedChapters(project);
 
   return (
     <article className="project-card">
       <Link to={ROUTES.chapters(project.id)} className="project-card__link">
-        <div className="project-card__cover">
-          <div className="image-placeholder">
-            Изображение не добавлено
+        {project.cover ? (
+          <div className="project-card__cover">
+            <img src={project.cover} alt="" />
           </div>
-        </div>
+        ) : null}
         <div className="project-card__body">
           <Text className="project-card__title">{project.title}</Text>
           <Text size="sm" c="dimmed">
@@ -34,8 +34,8 @@ export function ProjectCard({ project, canDelete }: ProjectCardProps) {
         </div>
       </Link>
 
-      {canDelete ? (
-        <button type="button" className="icon-button icon-button--danger project-card__delete">
+      {isEditor ? (
+        <button type="button" className="icon-button icon-button--danger project-card__delete" onClick={onDelete}>
           <IconTrash size={16} stroke={1.8} />
         </button>
       ) : null}

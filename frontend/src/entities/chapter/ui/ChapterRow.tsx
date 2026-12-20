@@ -9,9 +9,10 @@ interface ChapterRowProps {
   projectId: string;
   chapter: Chapter;
   canDelete: boolean;
+  onDelete: () => void;
 }
 
-export function ChapterRow({ projectId, chapter, canDelete }: ChapterRowProps) {
+export function ChapterRow({ projectId, chapter, canDelete, onDelete }: ChapterRowProps) {
   const status = CHAPTER_STATUS_META[chapter.status];
   const translated = countTranslatedPages(chapter);
 
@@ -36,7 +37,7 @@ export function ChapterRow({ projectId, chapter, canDelete }: ChapterRowProps) {
       </Link>
 
       {canDelete ? (
-        <button type="button" className="icon-button icon-button--danger chapter-row__delete">
+        <button type="button" className="icon-button icon-button--danger chapter-row__delete" onClick={onDelete}>
           <IconTrash size={16} stroke={1.8} />
         </button>
       ) : null}

@@ -7,8 +7,12 @@ import { ROUTES } from '@/shared/config';
 import { BrandTitle } from '@/shared/ui';
 
 export function AppLayout() {
-  const { user, team, logout } = useData();
+  const { loading, user, team, logout } = useData();
   const navigate = useNavigate();
+
+  if (loading) {
+    return null;
+  }
 
   const handleLogout = () => {
     logout();

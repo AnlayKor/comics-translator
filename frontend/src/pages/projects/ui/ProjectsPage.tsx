@@ -4,7 +4,7 @@ import { useData } from '@/app/providers/DataProvider';
 import { ProjectCard } from '@/entities/project';
 
 export function ProjectsPage() {
-  const { projects, user } = useData();
+  const { projects, user, addProject, deleteProject } = useData();
   const isEditor = user?.role === 'editor';
 
   return (
@@ -21,7 +21,7 @@ export function ProjectsPage() {
         </div>
 
         {isEditor ? (
-          <Button leftSection={<IconPlus size={16} stroke={2} />}>
+          <Button leftSection={<IconPlus size={16} stroke={2} />} onClick={addProject}>
             Добавить произведение
           </Button>
         ) : null}
@@ -40,7 +40,8 @@ export function ProjectsPage() {
           <ProjectCard
             key={project.id}
             project={project}
-            canDelete={isEditor}
+            isEditor={isEditor}
+            onDelete={() => deleteProject(project.id)}
           />
         ))}
       </div>

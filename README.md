@@ -11,7 +11,7 @@
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, React Router |
 | UI | Mantine 9, Tabler Icons |
-| Backend | Node.js, Express |
+| Backend | Python, FastAPI, SQLAlchemy |
 | База данных | PostgreSQL |
 | Состояние | React Context |
 | Контроль версий | Git |
@@ -32,39 +32,105 @@
 
 ## На данном этапе
 
+- API на FastAPI с SQLAlchemy: произведения, главы, страницы, блоки и словарь
+  хранятся в PostgreSQL (связанные таблицы: Произведение → Глава → Страница → Блок)
+  и переживают перезагрузку страницы.
+- Работают кнопки редактора: добавление и удаление произведений и глав,
+  правка описания, смена статуса, загрузка обложки, страницы и изображения
+  страницы, добавление и удаление блоков, приём главы.
+- Работают кнопки переводчика: сохранение перевода, отправка главы на проверку.
+- Комментарий редактора к блоку виден переводчику.
 - Шапка кабинета: цветной заголовок «Кабинет переводчика» или «Кабинет редактора»,
   имя пользователя и команда «Моя команда» из тестовых данных.
-- Рабочие поля: ввод оригинала, перевода и комментария редактора к каждому блоку;
-  название команды на экранах входа и регистрации.
-- Полная навигация: вход → произведения → главы → страницы рабочего стола.
-- Изображения комиксов — тёмные заглушки «Изображение не добавлено».
+- Навигация: вход → произведения → главы → страницы рабочего стола.
 
-## Структура frontend
+## Модель данных
+
+Связанные таблицы в PostgreSQL (создаются автоматически при запуске бэкенда):
+
+| Таблица | Поля | Связи |
+| --- | --- | --- |
+| `projects` | id, title, description, status, cover | — |
+| `chapters` | id, project_id (FK), number, title, status | принадлежит `projects` |
+| `pages` | id, chapter_id (FK), number, image | принадлежит `chapters` |
+| `blocks` | id, page_id (FK), original, translation, comment | принадлежит `pages` |
+| `terms` | id, source, target | независимый словарь |
+
+Удаление записи каскадно удаляет вложенные: произведение → его главы,
+страницы и блоки.
+
+## Структура проекта
 
 Упрощённая схема `app → pages → entities → shared`, каждый слайс с публичным API через `index.ts`.
 
 ```
-frontend/
-├── index.html
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-└── src/
-    ├── main.tsx
-    ├── app/            # провайдеры, роутер, layout, стили
-    ├── pages/          # auth, register, projects, chapters, workspace
-    ├── entities/       # user, project, chapter, page, text-block, term
-    └── shared/         # конфигурация маршрутов, цветной заголовок кабинета
+comics-translator/
+├── backend/
+│   ├── app/
+│   │   ├── main.py         # приложение FastAPI, подключение маршрутов
+│   │   ├── config.py       # параметры окружения (.env)
+│   │   ├── database.py     # движок SQLAlchemy и сессии БД
+│   │   ├── models.py       # модели SQLAlchemy (таблицы и связи)
+│   │   ├── schemas.py      # схемы валидации запросов и ответов
+│   │   ├── crud.py         # операции с данными
+│   │   └── routes/         # маршруты API по сущностям
+│   ├── requirements.txt
+│   ├── .env                # DATABASE_URL (в репозиторий не входит)
+│   └── .env.example        # пример настроек без секретов
+├── docs/
+└── frontend/
+    ├── index.html
+    ├── package.json
+    ├── vite.config.ts
+    ├── tsconfig.json
+    └── src/
+        ├── main.tsx
+        ├── app/            # провайдеры, роутер, layout, стили
+        ├── pages/          # auth, register, projects, chapters, workspace
+        ├── entities/       # user, project, chapter, page, text-block, term
+        └── shared/         # конфигурация маршрутов, цветной заголовок кабинета
 ```
 
 ## Запуск
 
-Требуется Node.js 20.19+ (или 22.12+).
+Требуется Node.js 20.19+ (или 22.12+), Python 3.12+ и PostgreSQL.
+
+### Подготовка базы данных
+
+1. Создайте базу:
+
+```bash
+psql -U postgres -c "CREATE DATABASE comics_translator;"
+```
+
+2. Скопируйте `backend/.env.example` в `backend/.env` и укажите свой
+   логин, пароль и название базы:
+
+```
+DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/<database>
+```
+
+Таблицы создаются автоматически при первом запуске бэкенда,
+вместе с ними добавляются демонстрационные данные.
+
+### Бэкенд
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn app.main:app --port 3001
+```
+
+API доступно на `http://localhost:3001`, документация —
+`http://localhost:3001/docs`.
+
+### Фронтенд
 
 ```bash
 cd frontend
 npm install    # один раз: ставит зависимости в node_modules
-npm run dev    # запускает сайт на http://localhost:5173
+npm run dev    # сайт на http://localhost:5173, запросы /api уходят на бэкенд
 ```
 
 После изменения кода страница в браузере обновляется автоматически,

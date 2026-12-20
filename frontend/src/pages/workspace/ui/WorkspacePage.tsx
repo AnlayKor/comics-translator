@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ActionIcon,
@@ -26,18 +26,33 @@ import {
   CHAPTER_STATUS_META,
   countTranslatedPages,
 } from '@/entities/chapter';
-import { DEMO_TERMS, TermList } from '@/entities/term';
+import { TermList } from '@/entities/term';
 import { BlockCard } from '@/entities/text-block';
 import { ROUTES } from '@/shared/config';
 
 export function WorkspacePage() {
   const { projectId, chapterId } = useParams();
-  const { user, getProject, setOriginal, setTranslation, setComment } = useData();
+  const {
+    user,
+    terms,
+    getProject,
+    setOriginal,
+    setTranslation,
+    setComment,
+    addBlock,
+    removeLastBlock,
+    addPage,
+    deletePage,
+    updatePageImage,
+    updateChapter,
+    flushSaves,
+  } = useData();
+  const imageInput = useRef<HTMLInputElement>(null);
 
   const [pageIndex, setPageIndex] = useState(0);
 
   const project = getProject(projectId);
-  const chapter = project?.chapters.find((item) => item.id === chapterId);
+  const chapter = project?.chapters.find((item) => String(item.id) === chapterId);
 
   if (!project || !chapter) {
     return (
@@ -54,11 +69,19 @@ export function WorkspacePage() {
     );
   }
 
-  const page = chapter.pages[pageIndex];
+  const safeIndex = Math.min(pageIndex, chapter.pages.length - 1);
+  const page = chapter.pages[safeIndex];
   const isEditor = user?.role === 'editor';
   const status = CHAPTER_STATUS_META[chapter.status];
 
   const goToPage = (nextIndex: number) => setPageIndex(nextIndex);
+
+  const handlePageImageChange = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => updatePageImage(page.id, String(reader.result));
+    reader.readAsDataURL(file);
+  };
 
   const handleTranslationChange = (blockId: string, value: string) => {
     setTranslation(project.id, chapter.id, page.id, blockId, value);
@@ -98,17 +121,15 @@ export function WorkspacePage() {
           </div>
 
           <div className="page-view">
-            <div className="image-placeholder image-placeholder--page">
-              Изображение не добавлено
-            </div>
+            {page.image ? <img src={page.image} alt={`Страница ${page.number}`} /> : null}
           </div>
 
           <div className="page-view__nav">
             <ActionIcon
               variant="default"
               size="lg"
-              disabled={pageIndex === 0}
-              onClick={() => goToPage(pageIndex - 1)}
+              disabled={safeIndex === 0}
+              onClick={() => goToPage(safeIndex - 1)}
             >
               <IconChevronLeft size={18} stroke={2} />
             </ActionIcon>
@@ -118,8 +139,8 @@ export function WorkspacePage() {
             <ActionIcon
               variant="default"
               size="lg"
-              disabled={pageIndex >= chapter.pages.length - 1}
-              onClick={() => goToPage(pageIndex + 1)}
+              disabled={safeIndex >= chapter.pages.length - 1}
+              onClick={() => goToPage(safeIndex + 1)}
             >
               <IconChevronRight size={18} stroke={2} />
             </ActionIcon>
@@ -131,6 +152,11 @@ export function WorkspacePage() {
                 variant="light"
                 size="xs"
                 leftSection={<IconPlus size={14} stroke={2} />}
+                onClick={async () => {
+                  const previousCount = chapter.pages.length;
+                  await addPage(chapter.id);
+                  setPageIndex(previousCount);
+                }}
               >
                 Добавить страницу
               </Button>
@@ -139,6 +165,7 @@ export function WorkspacePage() {
                 color="accentPink"
                 size="xs"
                 leftSection={<IconTrash size={14} stroke={1.8} />}
+                onClick={() => deletePage(chapter.id, page.id)}
               >
                 Удалить страницу
               </Button>
@@ -146,9 +173,17 @@ export function WorkspacePage() {
                 variant="default"
                 size="xs"
                 leftSection={<IconUpload size={14} stroke={1.8} />}
+                onClick={() => imageInput.current?.click()}
               >
                 Загрузить изображение
               </Button>
+              <input
+                ref={imageInput}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => handlePageImageChange(event.target.files?.[0])}
+              />
             </div>
           ) : null}
         </aside>
@@ -162,12 +197,15 @@ export function WorkspacePage() {
                 color="accentPink"
                 size="compact-sm"
                 leftSection={<IconMinus size={14} stroke={2} />}
+                disabled={page.blocks.length === 0}
+                onClick={() => removeLastBlock(page.id)}
               >
                 Удалить блок
               </Button>
               <Button
                 size="compact-sm"
                 leftSection={<IconPlus size={14} stroke={2} />}
+                onClick={() => addBlock(page.id)}
               >
                 Добавить блок
               </Button>
@@ -196,7 +234,10 @@ export function WorkspacePage() {
 
           <div className="workspace__actions">
             <div className="workspace__action-group">
-              <Button leftSection={<IconCheck size={16} stroke={2} />}>
+              <Button
+                leftSection={<IconCheck size={16} stroke={2} />}
+                onClick={flushSaves}
+              >
                 Сохранить перевод
               </Button>
               {!isEditor ? (
@@ -204,6 +245,7 @@ export function WorkspacePage() {
                   variant="light"
                   color="accentBlue"
                   leftSection={<IconSend size={16} stroke={1.8} />}
+                  onClick={() => updateChapter(chapter.id, 'review')}
                 >
                   Отправить на проверку
                 </Button>
@@ -214,6 +256,7 @@ export function WorkspacePage() {
               <Button
                 color="accentGreen"
                 leftSection={<IconCheck size={16} stroke={2} />}
+                onClick={() => updateChapter(chapter.id, 'done')}
               >
                 Принять главу
               </Button>
@@ -232,7 +275,7 @@ export function WorkspacePage() {
             size="sm"
           />
 
-          <TermList terms={DEMO_TERMS} />
+          <TermList terms={terms} />
         </aside>
       </div>
     </div>

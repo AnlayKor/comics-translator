@@ -1,5 +1,6 @@
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Badge, Button, Text, Title } from '@mantine/core';
+import { Badge, Button, Textarea, Text, Title } from '@mantine/core';
 import {
   IconArrowLeft,
   IconBook2,
@@ -15,7 +16,10 @@ import { ROUTES } from '@/shared/config';
 
 export function ChaptersPage() {
   const { projectId } = useParams();
-  const { getProject, user } = useData();
+  const { user, getProject, deleteChapter, updateProject, addChapter } = useData();
+  const [editingDescription, setEditingDescription] = useState(false);
+  const [descriptionDraft, setDescriptionDraft] = useState('');
+  const coverInput = useRef<HTMLInputElement>(null);
   const project = getProject(projectId);
   const isEditor = user?.role === 'editor';
 
@@ -36,6 +40,18 @@ export function ChaptersPage() {
 
   const status = PROJECT_STATUS_META[project.status];
 
+  const handleCoverChange = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => updateProject(project.id, { cover: String(reader.result) });
+    reader.readAsDataURL(file);
+  };
+
+  const saveDescription = () => {
+    updateProject(project.id, { description: descriptionDraft });
+    setEditingDescription(false);
+  };
+
   return (
     <div className="page">
       <Link to={ROUTES.projects} className="breadcrumb">
@@ -44,21 +60,31 @@ export function ChaptersPage() {
       </Link>
 
       <section className="project-hero">
-        <div className="project-hero__cover">
-          <div className="image-placeholder">
-            Изображение не добавлено
-          </div>
+        {project.cover || isEditor ? (
+          <div className="project-hero__cover">
+          {project.cover ? <img src={project.cover} alt="" /> : null}
           {isEditor ? (
-            <button
-              type="button"
-              className="project-hero__cover-edit"
-            >
-              <IconPhoto size={16} stroke={1.8} />
-            </button>
+            <>
+              <button
+                type="button"
+                className="project-hero__cover-edit"
+                onClick={() => coverInput.current?.click()}
+              >
+                <IconPhoto size={16} stroke={1.8} />
+              </button>
+              <input
+                ref={coverInput}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => handleCoverChange(event.target.files?.[0])}
+              />
+            </>
           ) : null}
         </div>
+      ) : null}
 
-        <div className="project-hero__body">
+      <div className="project-hero__body">
           <div className="project-hero__top">
             <div>
               <Text className="eyebrow">Произведение</Text>
@@ -69,26 +95,50 @@ export function ChaptersPage() {
             </Badge>
           </div>
 
-          <Text c="dimmed" className="project-hero__description">
-            {project.description}
-          </Text>
+          {editingDescription ? (
+            <Textarea
+              value={descriptionDraft}
+              onChange={(event) => setDescriptionDraft(event.currentTarget.value)}
+              autosize
+              minRows={2}
+              maxRows={6}
+              className="project-hero__description-editor"
+            />
+          ) : (
+            <Text c="dimmed" className="project-hero__description">
+              {project.description}
+            </Text>
+          )}
 
           {isEditor ? (
             <div className="project-hero__actions">
-              <Button
-                variant="light"
-                leftSection={<IconPencil size={16} stroke={1.8} />}
-              >
-                Редактировать описание
-              </Button>
+              {editingDescription ? (
+                <Button onClick={saveDescription}>Сохранить описание</Button>
+              ) : (
+                <Button
+                  variant="light"
+                  leftSection={<IconPencil size={16} stroke={1.8} />}
+                  onClick={() => {
+                    setDescriptionDraft(project.description);
+                    setEditingDescription(true);
+                  }}
+                >
+                  Редактировать описание
+                </Button>
+              )}
               <Button
                 variant="light"
                 color="accentBlue"
                 leftSection={<IconFlag size={16} stroke={1.8} />}
+                onClick={() =>
+                  updateProject(project.id, {
+                    status: project.status === 'done' ? 'in-progress' : 'done',
+                  })
+                }
               >
                 Изменить статус
               </Button>
-              <Button leftSection={<IconPlus size={16} stroke={2} />}>
+              <Button leftSection={<IconPlus size={16} stroke={2} />} onClick={() => addChapter(project.id)}>
                 Добавить главу
               </Button>
             </div>
@@ -110,6 +160,7 @@ export function ChaptersPage() {
             projectId={project.id}
             chapter={chapter}
             canDelete={isEditor}
+            onDelete={() => deleteChapter(project.id, chapter.id)}
           />
         ))}
       </ul>
