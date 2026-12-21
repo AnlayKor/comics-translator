@@ -1,15 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException
+﻿from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
+from app.auth import get_current_user
 from app.database import get_db
 
-router = APIRouter(prefix="/api", tags=["chapters"])
+router = APIRouter(tags=["chapters"], dependencies=[Depends(get_current_user)])
 
 
-@router.post(
-    "/projects/{project_id}/chapters", response_model=schemas.ProjectsResponse
-)
+@router.post("/api/projects/{project_id}/chapters", response_model=schemas.ProjectsResponse)
 def add_chapter(project_id: int, db: Session = Depends(get_db)):
     project = crud.get_project(db, project_id)
     if project is None:
@@ -18,7 +17,7 @@ def add_chapter(project_id: int, db: Session = Depends(get_db)):
     return {"projects": crud.list_projects(db)}
 
 
-@router.delete("/chapters/{chapter_id}", response_model=schemas.ProjectsResponse)
+@router.delete("/api/chapters/{chapter_id}", response_model=schemas.ProjectsResponse)
 def remove_chapter(chapter_id: int, db: Session = Depends(get_db)):
     chapter = crud.get_chapter(db, chapter_id)
     if chapter is None:
@@ -27,7 +26,7 @@ def remove_chapter(chapter_id: int, db: Session = Depends(get_db)):
     return {"projects": crud.list_projects(db)}
 
 
-@router.patch("/chapters/{chapter_id}", response_model=schemas.ProjectsResponse)
+@router.patch("/api/chapters/{chapter_id}", response_model=schemas.ProjectsResponse)
 def change_chapter(
     chapter_id: int,
     data: schemas.ChapterUpdate,

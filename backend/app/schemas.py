@@ -1,4 +1,4 @@
-from typing import Literal
+﻿from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -76,3 +76,31 @@ class ProjectsResponse(BaseModel):
 
 class TermsResponse(BaseModel):
     terms: list[TermRead]
+
+
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    email: str
+    role: Literal["translator", "editor"]
+    team: str
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    role: Literal["translator", "editor"]
+    team: str = ""
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserRead

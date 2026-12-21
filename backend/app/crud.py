@@ -1,7 +1,8 @@
-from sqlalchemy import select
+﻿from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import models, schemas
+from app.auth import hash_password
 
 
 def list_projects(db: Session) -> list[models.Project]:
@@ -26,6 +27,24 @@ def get_page(db: Session, page_id: int) -> models.Page | None:
 
 def get_block(db: Session, block_id: int) -> models.Block | None:
     return db.get(models.Block, block_id)
+
+
+def get_user_by_email(db: Session, email: str) -> models.User | None:
+    return db.scalar(select(models.User).where(models.User.email == email))
+
+
+def create_user(db: Session, data: schemas.RegisterRequest) -> models.User:
+    user = models.User(
+        name=data.name.strip(),
+        email=data.email.strip().lower(),
+        password_hash=hash_password(data.password),
+        role=data.role,
+        team=data.team.strip(),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
 
 
 def create_project(db: Session) -> models.Project:

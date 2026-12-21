@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+﻿import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   Button,
   PasswordInput,
@@ -7,32 +7,49 @@ import {
   Text,
   TextInput,
   Title,
-} from '@mantine/core';
-import { IconArrowRight, IconLock, IconMail, IconUsers } from '@tabler/icons-react';
-import { useData } from '@/features/data';
-import { CABINET_TITLE, type UserRole } from '@/entities/user';
-import { ROUTES } from '@/shared/config';
-import { BrandTitle } from '@/shared/ui';
+} from "@mantine/core";
+import { IconArrowRight, IconLock, IconMail, IconUsers } from "@tabler/icons-react";
+import { useData } from "@/features/data";
+import { CABINET_TITLE, type UserRole } from "@/entities/user";
+import { ROUTES } from "@/shared/config";
+import { BrandTitle } from "@/shared/ui";
 
 export function AuthPage() {
-  const [role, setRole] = useState<UserRole>('translator');
-  const [teamName, setTeamName] = useState('');
+  const [role, setRole] = useState<UserRole>("translator");
+  const [teamName, setTeamName] = useState("");
   const [teamError, setTeamError] = useState<string | null>(null);
-  const { login } = useData();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const { user, login } = useData();
   const navigate = useNavigate();
+
+  if (user) return <Navigate to={ROUTES.projects} replace />;
 
   const handleRoleChange = (value: string) => {
     setRole(value as UserRole);
-    setTeamName('');
+    setTeamName("");
     setTeamError(null);
+    setFormError(null);
   };
 
-  const handleLogin = () => {
-    if (role === 'translator' && teamName.trim().length === 0) {
-      setTeamError('Введите название команды');
+  const handleLogin = async () => {
+    if (role === "translator" && teamName.trim().length === 0) {
+      setTeamError("Введите название команды");
       return;
     }
-    login(role);
+    if (!email.trim() || !password.trim()) {
+      setFormError("Введите email и пароль");
+      return;
+    }
+    setSubmitting(true);
+    const result = await login(email.trim(), password);
+    setSubmitting(false);
+    if (!result.ok) {
+      setFormError(result.message ?? "Ошибка входа");
+      return;
+    }
     navigate(ROUTES.projects, { replace: true });
   };
 
@@ -56,13 +73,13 @@ export function AuthPage() {
               value={role}
               onChange={handleRoleChange}
               data={[
-                { label: 'Переводчик', value: 'translator' },
-                { label: 'Редактор', value: 'editor' },
+                { label: "Переводчик", value: "translator" },
+                { label: "Редактор", value: "editor" },
               ]}
             />
           </div>
 
-          {role === 'translator' ? (
+          {role === "translator" ? (
             <TextInput
               label="Название команды"
               placeholder="Команда"
@@ -80,16 +97,29 @@ export function AuthPage() {
             label="E-mail"
             placeholder="you@example.com"
             leftSection={<IconMail size={16} stroke={1.8} />}
+            value={email}
+            onChange={(event) => {
+              setEmail(event.currentTarget.value);
+              setFormError(null);
+            }}
           />
           <PasswordInput
             label="Пароль"
             placeholder="Ваш пароль"
             leftSection={<IconLock size={16} stroke={1.8} />}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.currentTarget.value);
+              setFormError(null);
+            }}
           />
+
+          {formError ? <Text size="sm" c="red.5">{formError}</Text> : null}
 
           <Button
             size="md"
             fullWidth
+            loading={submitting}
             onClick={handleLogin}
             rightSection={<IconArrowRight size={16} stroke={2} />}
           >
