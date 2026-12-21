@@ -9,7 +9,7 @@ import {
   Title,
 } from '@mantine/core';
 import { IconArrowRight, IconLock, IconMail, IconUsers } from '@tabler/icons-react';
-import { useData } from '@/app/providers/DataProvider';
+import { useData } from '@/features/data';
 import { CABINET_TITLE, type UserRole } from '@/entities/user';
 import { ROUTES } from '@/shared/config';
 import { BrandTitle } from '@/shared/ui';
@@ -17,15 +17,21 @@ import { BrandTitle } from '@/shared/ui';
 export function AuthPage() {
   const [role, setRole] = useState<UserRole>('translator');
   const [teamName, setTeamName] = useState('');
+  const [teamError, setTeamError] = useState<string | null>(null);
   const { login } = useData();
   const navigate = useNavigate();
 
   const handleRoleChange = (value: string) => {
     setRole(value as UserRole);
     setTeamName('');
+    setTeamError(null);
   };
 
   const handleLogin = () => {
+    if (role === 'translator' && teamName.trim().length === 0) {
+      setTeamError('Введите название команды');
+      return;
+    }
     login(role);
     navigate(ROUTES.projects, { replace: true });
   };
@@ -62,7 +68,11 @@ export function AuthPage() {
               placeholder="Команда"
               leftSection={<IconUsers size={16} stroke={1.8} />}
               value={teamName}
-              onChange={(event) => setTeamName(event.currentTarget.value)}
+              onChange={(event) => {
+                setTeamName(event.currentTarget.value);
+                setTeamError(null);
+              }}
+              error={teamError}
             />
           ) : null}
 

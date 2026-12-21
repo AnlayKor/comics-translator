@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+﻿import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChapterStatus } from '@/entities/chapter';
 import type { Project, ProjectStatus } from '@/entities/project';
 import type { Term } from '@/entities/term';
@@ -7,6 +7,7 @@ import { DEMO_USERS } from '@/entities/user';
 
 interface DataContextValue {
   loading: boolean;
+  error: boolean;
   user: User | null;
   team: string | null;
   login: (role: UserRole) => void;
@@ -35,6 +36,7 @@ const DataContext = createContext<DataContextValue | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [team, setTeam] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -44,11 +46,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
     Promise.all([
       fetch('/api/projects').then((res) => res.json()),
       fetch('/api/terms').then((res) => res.json()),
-    ]).then(([projectsData, termsData]) => {
-      setProjects(projectsData.projects);
-      setTerms(termsData.terms);
-      setLoading(false);
-    });
+    ])
+      .then(([projectsData, termsData]) => {
+        setProjects(projectsData.projects);
+        setTerms(termsData.terms);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError(true);
+        setLoading(false);
+      });
   }, []);
 
   const login = (role: UserRole) => {
@@ -128,6 +135,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const value: DataContextValue = {
     loading,
+    error,
     user,
     team,
     login,
@@ -167,3 +175,4 @@ export function useData() {
 
   return context;
 }
+

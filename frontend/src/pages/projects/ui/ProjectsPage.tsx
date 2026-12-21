@@ -1,6 +1,6 @@
 import { Button, Text, TextInput, Title } from '@mantine/core';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
-import { useData } from '@/app/providers/DataProvider';
+import { useData } from '@/features/data';
 import { ProjectCard } from '@/entities/project';
 
 export function ProjectsPage() {
@@ -35,16 +35,20 @@ export function ProjectsPage() {
         />
       </div>
 
-      <div className="project-grid">
-        {projects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            isEditor={isEditor}
-            onDelete={() => deleteProject(project.id)}
-          />
-        ))}
-      </div>
+      {projects.length === 0 ? (
+        <p className="empty-note">Пока нет произведений</p>
+      ) : (
+        <div className="project-grid">
+          {projects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isEditor={isEditor}
+              onDelete={() => deleteProject(project.id)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

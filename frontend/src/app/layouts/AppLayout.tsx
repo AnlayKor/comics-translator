@@ -1,17 +1,25 @@
 import { Outlet, useNavigate } from 'react-router-dom';
 import { ActionIcon, Text } from '@mantine/core';
 import { IconLogout } from '@tabler/icons-react';
-import { useData } from '@/app/providers/DataProvider';
+import { useData } from '@/features/data';
 import { CABINET_TITLE, ROLE_LABEL } from '@/entities/user';
 import { ROUTES } from '@/shared/config';
 import { BrandTitle } from '@/shared/ui';
 
 export function AppLayout() {
-  const { loading, user, team, logout } = useData();
+  const { loading, error, user, team, logout } = useData();
   const navigate = useNavigate();
 
   if (loading) {
-    return null;
+    return <p className="app-status">Загрузка…</p>;
+  }
+
+  if (error) {
+    return (
+      <p className="app-status">
+        Не удалось загрузить данные. Запустите бэкенд и обновите страницу.
+      </p>
+    );
   }
 
   const handleLogout = () => {

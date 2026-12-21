@@ -4,7 +4,7 @@ import {
   createTheme,
   type MantineColorsTuple,
 } from '@mantine/core';
-import { DataProvider } from './DataProvider';
+import { DataProvider } from '@/features/data';
 
 const accentOrange: MantineColorsTuple = [
   '#FFF6EA',

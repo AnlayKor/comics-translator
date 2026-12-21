@@ -16,10 +16,18 @@ import { BrandTitle } from '@/shared/ui';
 export function RegisterPage() {
   const [role, setRole] = useState<UserRole>('translator');
   const [teamName, setTeamName] = useState('');
+  const [teamError, setTeamError] = useState<string | null>(null);
 
   const handleRoleChange = (value: string) => {
     setRole(value as UserRole);
     setTeamName('');
+    setTeamError(null);
+  };
+
+  const handleRegister = () => {
+    if (role === 'editor' && teamName.trim().length === 0) {
+      setTeamError('Введите название команды');
+    }
   };
 
   return (
@@ -54,7 +62,11 @@ export function RegisterPage() {
               placeholder="Команда"
               leftSection={<IconUsers size={16} stroke={1.8} />}
               value={teamName}
-              onChange={(event) => setTeamName(event.currentTarget.value)}
+              onChange={(event) => {
+                setTeamName(event.currentTarget.value);
+                setTeamError(null);
+              }}
+              error={teamError}
             />
           ) : null}
 
@@ -73,6 +85,7 @@ export function RegisterPage() {
           <Button
             size="md"
             fullWidth
+            onClick={handleRegister}
             rightSection={<IconArrowRight size={16} stroke={2} />}
           >
             Зарегистрироваться

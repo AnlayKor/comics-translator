@@ -9,7 +9,7 @@ import {
   IconPhoto,
   IconPlus,
 } from '@tabler/icons-react';
-import { useData } from '@/app/providers/DataProvider';
+import { useData } from '@/features/data';
 import { ChapterRow } from '@/entities/chapter';
 import { PROJECT_STATUS_META } from '@/entities/project';
 import { ROUTES } from '@/shared/config';
@@ -153,17 +153,21 @@ export function ChaptersPage() {
         </Text>
       </div>
 
-      <ul className="chapter-list">
-        {project.chapters.map((chapter) => (
-          <ChapterRow
-            key={chapter.id}
-            projectId={project.id}
-            chapter={chapter}
-            canDelete={isEditor}
-            onDelete={() => deleteChapter(project.id, chapter.id)}
-          />
-        ))}
-      </ul>
+      {project.chapters.length === 0 ? (
+        <p className="empty-note">В произведении пока нет глав</p>
+      ) : (
+        <ul className="chapter-list">
+          {project.chapters.map((chapter) => (
+            <ChapterRow
+              key={chapter.id}
+              projectId={project.id}
+              chapter={chapter}
+              canDelete={isEditor}
+              onDelete={() => deleteChapter(project.id, chapter.id)}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -18,11 +18,9 @@ export function ProjectCard({ project, isEditor, onDelete }: ProjectCardProps) {
   return (
     <article className="project-card">
       <Link to={ROUTES.chapters(project.id)} className="project-card__link">
-        {project.cover ? (
-          <div className="project-card__cover">
-            <img src={project.cover} alt="" />
-          </div>
-        ) : null}
+        <div className="project-card__cover">
+          {project.cover ? <img src={project.cover} alt="" /> : null}
+        </div>
         <div className="project-card__body">
           <Text className="project-card__title">{project.title}</Text>
           <Text size="sm" c="dimmed">

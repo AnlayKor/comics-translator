@@ -21,7 +21,7 @@ import {
   IconTrash,
   IconUpload,
 } from '@tabler/icons-react';
-import { useData } from '@/app/providers/DataProvider';
+import { useData } from '@/features/data';
 import {
   CHAPTER_STATUS_META,
   countTranslatedPages,
